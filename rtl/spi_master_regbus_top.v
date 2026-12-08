@@ -62,8 +62,9 @@ module spi_master_regbus_top (
         .miso       (miso),
         .rx_data    (rx_data),
         .busy       (busy),
-        .done       (done)
-    );
+        .done       (done),
+        .enable     (enable)  
+  );
 
     genvar i;
     generate

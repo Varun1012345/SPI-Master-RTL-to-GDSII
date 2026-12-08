@@ -20,6 +20,7 @@ module tb_shift_reg;
         .clk          (clk),
         .rst_n        (rst_n),
         .load         (load),
+        .sample       (1'b0),    // MOSI-only test: MISO capture not used here
         .shift        (shift),
         .lsb_first    (lsb_first),
         .tx_data      (tx_data),

@@ -1,0 +1,9 @@
+%Warning-UNUSEDSIGNAL: /foss/designs/SPI_MASTER_ASIC~/rtl/spi_regfile.v:9:23: Signal is not used: 'rd_en'
+                                                                            : ... note: In instance 'spi_master_regbus_top.u_regfile'
+    9 |     input  wire       rd_en,
+      |                       ^~~~~
+                       ... For warning description see https://verilator.org/warn/UNUSEDSIGNAL?v=5.052
+                       ... Use "/* verilator lint_off UNUSEDSIGNAL */" and lint_on around source to disable this message.
+- V e r i l a t i o n   R e p o r t: Verilator 5.052 2026-09-05 rev v5.052
+- Verilator: Built from 1.865 MB sources in 501 modules, into 0.046 MB in 3 C++ files needing 0.000 MB
+- Verilator: Walltime 0.055 s (elab=0.013, cvt=0.008, bld=0.000); cpu 0.051 s on 1 threads; allocated 33.730 MB

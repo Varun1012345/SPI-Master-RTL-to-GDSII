@@ -1,0 +1,19 @@
+{
+    "DESIGN_NAME": "spi_master_regbus_top",
+    "VERILOG_FILES": [
+        "dir::../rtl/spi_clkdiv.v",
+        "dir::../rtl/spi_ctrl_fsm.v",
+        "dir::../rtl/spi_shift_reg.v",
+        "dir::../rtl/spi_regfile.v",
+        "dir::../rtl/spi_master_top.v",
+        "dir::../rtl/spi_master_regbus_top.v"
+    ],
+    "CLOCK_PORT": "clk",
+    "CLOCK_PERIOD": 20,
+    "PNR_SDC_FILE": "dir::spi_master.sdc",
+    "SIGNOFF_SDC_FILE": "dir::spi_master.sdc",
+    "PDK": "sky130A",
+    "STD_CELL_LIBRARY": "sky130_fd_sc_hd",
+    "DESIGN_REPAIR_MAX_SLEW_PCT": 30,
+    "DESIGN_REPAIR_MAX_CAP_PCT": 30
+}

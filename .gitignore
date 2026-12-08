@@ -1,0 +1,17 @@
+# Simulation output
+*.vcd
+*.vvp
+*.wlf
+wlft*
+sim/work/
+transcript
+*.bak
+*.orig
+
+# LibreLane run folders (final results are copied to results/)
+physical_design/runs/
+
+# Editor / OS
+.vscode/
+.DS_Store
+Thumbs.db

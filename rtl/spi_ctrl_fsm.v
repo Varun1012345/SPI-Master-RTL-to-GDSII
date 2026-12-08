@@ -1,21 +1,28 @@
 // spi_ctrl_fsm.v
 // Sequences an 8-bit SPI transfer using sclk_en pulses from spi_clkdiv.
-// Supports all 4 SPI modes via CPOL/CPHA:
-//   - CPOL sets the idle/active clock levels (handled in output logic below,
-//     generalizes correctly for any CPOL without needing to change per mode).
-//   - CPHA selects which of the two edges per bit is the "shift" edge
-//     (advance to next bit / capture MISO) vs. the "settle" edge.
-//     CPHA=0: shift happens on EDGE2 (second edge) - data must be stable
-//             before EDGE1 so the slave can sample on the first edge.
-//     CPHA=1: shift happens on EDGE1 (first edge) - data changes right at
-//             the leading edge instead of being pre-staged.
+// Supports all 4 SPI modes via CPOL/CPHA.
 //
-// NOTE (known simplification): this design samples/shifts based on
-// sclk_en pulses marking state transitions, not the literal clock edge
-// instant. For byte-level correctness this works and is confirmed against
-// the timing diagrams below, but a fully edge-cycle-accurate real-silicon
-// design would sample MISO on the exact edge, not one sclk_en pulse later.
-// Worth calling out honestly if asked about it in an interview.
+// Each bit period has two SCLK edges:
+//   leading edge  (L): idle -> active level, entering EDGE1
+//   trailing edge (T): active -> idle level, entering EDGE2
+// sclk is decoded from the state register, so an SCLK edge happens on the
+// same clk edge where the state changes. Anything registered on that clk
+// edge therefore lines up with the SCLK edge.
+//
+// Per SPI convention, data is driven on one edge and sampled on the other:
+//   CPHA=0: sample MISO on L, drive the next MOSI bit on T
+//           (bit 0 is already on MOSI after LOAD, before the first L)
+//   CPHA=1: drive the next MOSI bit on L, sample MISO on T
+//           (bit 0 is already on MOSI after LOAD; the first L needs no shift)
+//
+// 'sample' captures MISO into a 1-bit holding flop in spi_shift_reg and
+// 'shift' moves the shift register by one bit (new MOSI bit out, held MISO
+// bit in). Keeping them on opposite SCLK edges means MOSI never changes on
+// the edge where the slave samples it.
+//
+// Bug fixed (Dec 2026): the earlier version shifted MOSI and captured MISO
+// together on the edge the slave samples on, so MOSI changed exactly on the
+// slave's sampling edge (a drive/sample race).
 
 module spi_ctrl_fsm (
     input  wire       clk,
@@ -25,7 +32,9 @@ module spi_ctrl_fsm (
     input  wire       cpol,        // clock polarity
     input  wire       cpha,        // clock phase
     output reg        load,        // to shift_reg: parallel load
+    output reg        sample,      // to shift_reg: capture MISO
     output reg        shift,       // to shift_reg: shift one bit
+    output reg        rx_latch,    // to top: copy received byte to RX holding register
     output reg        sclk,        // SPI clock output
     output reg        ss_n,        // slave select (active low)
     output reg        busy,
@@ -33,19 +42,15 @@ module spi_ctrl_fsm (
 );
 
     localparam IDLE      = 3'd0,
-               LOAD       = 3'd1,
-               SS_SETUP   = 3'd2,
-               EDGE2      = 3'd3,   // second clock edge of the current bit
-               EDGE1      = 3'd4,   // first clock edge of the current bit
-               SS_HOLD    = 3'd5,
-               DONE_ST    = 3'd6;
+               LOAD      = 3'd1,
+               SS_SETUP  = 3'd2,
+               EDGE2     = 3'd3,   // after the trailing edge of the current bit
+               EDGE1     = 3'd4,   // after the leading edge of the current bit
+               SS_HOLD   = 3'd5,
+               DONE_ST   = 3'd6;
 
     reg [2:0] state, next_state;
-    reg [3:0] bit_count;   // counts 8 bits per byte
-
-    // Which edge is the "shift" edge (advance to next bit) depends on CPHA.
-    // CPHA=0 -> shift on EDGE2 (second edge). CPHA=1 -> shift on EDGE1 (first edge).
-    wire shift_on_edge1 = cpha;
+    reg [3:0] bit_count;   // index of the current bit, 0..7
 
     // ---- state register ----
     always @(posedge clk or negedge rst_n) begin
@@ -80,22 +85,33 @@ module spi_ctrl_fsm (
             bit_count <= bit_count + 4'd1;   // one full bit period = EDGE1 + EDGE2
     end
 
+    // SCLK edges, as clk-cycle events (true on the cycle whose clk edge moves SCLK)
+    wire lead_edge  = sclk_en && ((state == SS_SETUP) ||
+                                  (state == EDGE2 && bit_count != 4'd7));
+    wire trail_edge = sclk_en &&  (state == EDGE1);
+    // End of the last bit: no SCLK edge, but CPHA=1 still has one held bit to shift in
+    wire last_bit_end = sclk_en && (state == EDGE2) && (bit_count == 4'd7);
+
     // ---- output logic (generalized for all 4 modes) ----
-    // sclk level: EDGE1 drives the "active" (away-from-idle) level, EDGE2
-    // drives back toward idle. This works for any CPOL without change.
-    // shift: fires on whichever edge CPHA designates as the shift edge.
     always @(*) begin
-        load  = (state == LOAD);
-        shift = shift_on_edge1 ? (state == EDGE1 && sclk_en)
-                                 : (state == EDGE2 && sclk_en);
-        busy  = (state != IDLE);
-        done  = (state == DONE_ST);
-        ss_n  = (state == IDLE || state == LOAD || state == DONE_ST) ? 1'b1 : 1'b0;
+        load     = (state == LOAD);
+        busy     = (state != IDLE);
+        done     = (state == DONE_ST);
+        rx_latch = (state == SS_HOLD);
+        ss_n     = (state == IDLE || state == LOAD || state == DONE_ST) ? 1'b1 : 1'b0;
+
+        if (!cpha) begin
+            sample = lead_edge;
+            shift  = trail_edge;
+        end else begin
+            sample = trail_edge;
+            // shift on every leading edge after the first, plus once at the end
+            shift  = (lead_edge && state == EDGE2) || last_bit_end;
+        end
 
         case (state)
-            EDGE1:   sclk = ~cpol;   // first transition away from idle level
-            EDGE2:   sclk = cpol;    // second transition back toward idle level
-            default: sclk = cpol;    // idle level = CPOL
+            EDGE1:   sclk = ~cpol;   // active level
+            default: sclk = cpol;    // idle level = CPOL (EDGE2, setup, hold, idle)
         endcase
     end
 

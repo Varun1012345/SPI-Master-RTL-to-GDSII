@@ -1,0 +1,164 @@
+===== tb_clkdiv =====
+warning: Some modules have no timescale. This may cause
+       : confusing timing results.	Affected modules are:
+       :   -- module spi_clkdiv declared here: rtl/spi_clkdiv.v:6
+       :   -- module spi_ctrl_fsm declared here: rtl/spi_ctrl_fsm.v:27
+       :   -- module spi_master_regbus_top declared here: rtl/spi_master_regbus_top.v:4
+       :   -- module spi_master_top declared here: rtl/spi_master_top.v:7
+       :   -- module spi_regfile declared here: rtl/spi_regfile.v:2
+       :   -- module spi_shift_reg declared here: rtl/spi_shift_reg.v:11
+VCD info: dumpfile tb_clkdiv.vcd opened for output.
+t=75000 : sclk_en pulse #1
+t=115000 : sclk_en pulse #2
+t=155000 : sclk_en pulse #3
+t=195000 : sclk_en pulse #4
+t=235000 : sclk_en pulse #5
+t=275000 : sclk_en pulse #6
+t=315000 : sclk_en pulse #7
+t=355000 : sclk_en pulse #8
+t=395000 : sclk_en pulse #9
+t=435000 : sclk_en pulse #10
+t=475000 : sclk_en pulse #11
+t=515000 : sclk_en pulse #12
+TB_CLKDIV: simulation finished. Check waveform for sclk_en pulse spacing.
+tb/tb_clkdiv.v:42: $finish called at 530000 (1ps)
+===== tb_shift_reg =====
+warning: Some modules have no timescale. This may cause
+       : confusing timing results.	Affected modules are:
+       :   -- module spi_clkdiv declared here: rtl/spi_clkdiv.v:6
+       :   -- module spi_ctrl_fsm declared here: rtl/spi_ctrl_fsm.v:27
+       :   -- module spi_master_regbus_top declared here: rtl/spi_master_regbus_top.v:4
+       :   -- module spi_master_top declared here: rtl/spi_master_top.v:7
+       :   -- module spi_regfile declared here: rtl/spi_regfile.v:2
+       :   -- module spi_shift_reg declared here: rtl/spi_shift_reg.v:11
+VCD info: dumpfile tb_shift_reg.vcd opened for output.
+PASS: bit 7 = 1 as expected
+PASS: bit 6 = 0 as expected
+PASS: bit 5 = 1 as expected
+PASS: bit 4 = 0 as expected
+PASS: bit 3 = 0 as expected
+PASS: bit 2 = 1 as expected
+PASS: bit 1 = 0 as expected
+PASS: bit 0 = 1 as expected
+TB_SHIFT_REG: ALL TESTS PASSED
+tb/tb_shift_reg.v:79: $finish called at 190000 (1ps)
+===== tb_spi_directed =====
+warning: Some modules have no timescale. This may cause
+       : confusing timing results.	Affected modules are:
+       :   -- module spi_clkdiv declared here: rtl/spi_clkdiv.v:6
+       :   -- module spi_ctrl_fsm declared here: rtl/spi_ctrl_fsm.v:27
+       :   -- module spi_master_regbus_top declared here: rtl/spi_master_regbus_top.v:4
+       :   -- module spi_master_top declared here: rtl/spi_master_top.v:7
+       :   -- module spi_regfile declared here: rtl/spi_regfile.v:2
+       :   -- module spi_shift_reg declared here: rtl/spi_shift_reg.v:11
+VCD info: dumpfile tb_spi_directed.vcd opened for output.
+T1 PASS: reset state is idle (busy=0, done=0)
+T2 INFO: transfer complete. rx_data = 0xc3
+T2 PASS: MOSI transfer completed and DONE pulsed (see waveform to confirm bit sequence = 0xA5)
+T4 PASS: rx_data = 0xc3 matches driven MISO pattern 0xc3 exactly
+TB_SPI_DIRECTED: run complete.
+tb/tb_spi_directed.v:105: $finish called at 640000 (1ps)
+===== tb_spi_mode1 =====
+warning: Some modules have no timescale. This may cause
+       : confusing timing results.	Affected modules are:
+       :   -- module spi_clkdiv declared here: rtl/spi_clkdiv.v:6
+       :   -- module spi_ctrl_fsm declared here: rtl/spi_ctrl_fsm.v:27
+       :   -- module spi_master_regbus_top declared here: rtl/spi_master_regbus_top.v:4
+       :   -- module spi_master_top declared here: rtl/spi_master_top.v:7
+       :   -- module spi_regfile declared here: rtl/spi_regfile.v:2
+       :   -- module spi_shift_reg declared here: rtl/spi_shift_reg.v:11
+VCD info: dumpfile tb_spi_mode1.vcd opened for output.
+MODE1 PASS: sclk idles LOW as expected for CPOL=0
+MODE1 PASS: transfer completed and DONE pulsed correctly in Mode 1
+TB_SPI_MODE1: ALL CHECKS PASSED
+TB_SPI_MODE1: inspect tb_spi_mode1.vcd - confirm SCLK idles low, first edge is RISING, and shift (mosi change) happens on that first/rising edge per CPHA=1.
+tb/tb_spi_mode1.v:88: $finish called at 636000 (1ps)
+===== tb_spi_mode2 =====
+warning: Some modules have no timescale. This may cause
+       : confusing timing results.	Affected modules are:
+       :   -- module spi_clkdiv declared here: rtl/spi_clkdiv.v:6
+       :   -- module spi_ctrl_fsm declared here: rtl/spi_ctrl_fsm.v:27
+       :   -- module spi_master_regbus_top declared here: rtl/spi_master_regbus_top.v:4
+       :   -- module spi_master_top declared here: rtl/spi_master_top.v:7
+       :   -- module spi_regfile declared here: rtl/spi_regfile.v:2
+       :   -- module spi_shift_reg declared here: rtl/spi_shift_reg.v:11
+VCD info: dumpfile tb_spi_mode2.vcd opened for output.
+MODE2 PASS: sclk idles HIGH as expected for CPOL=1
+MODE2 PASS: transfer completed and DONE pulsed correctly in Mode 2
+TB_SPI_MODE2: ALL CHECKS PASSED
+TB_SPI_MODE2: inspect tb_spi_mode2.vcd - confirm SCLK idles high, first edge is FALLING, and sample happens on that first edge per CPHA=0 (shift/mosi-change happens on the second edge instead).
+tb/tb_spi_mode2.v:88: $finish called at 636000 (1ps)
+===== tb_spi_mode3 =====
+warning: Some modules have no timescale. This may cause
+       : confusing timing results.	Affected modules are:
+       :   -- module spi_clkdiv declared here: rtl/spi_clkdiv.v:6
+       :   -- module spi_ctrl_fsm declared here: rtl/spi_ctrl_fsm.v:27
+       :   -- module spi_master_regbus_top declared here: rtl/spi_master_regbus_top.v:4
+       :   -- module spi_master_top declared here: rtl/spi_master_top.v:7
+       :   -- module spi_regfile declared here: rtl/spi_regfile.v:2
+       :   -- module spi_shift_reg declared here: rtl/spi_shift_reg.v:11
+VCD info: dumpfile tb_spi_mode3.vcd opened for output.
+T3 PASS: sclk idles HIGH as expected for CPOL=1
+T3 INFO: Mode 3 transfer complete, done pulsed correctly
+T3 PASS: transfer completed without hanging or deadlocking in Mode 3
+TB_SPI_MODE3: ALL CHECKS PASSED
+TB_SPI_MODE3: inspect tb_spi_mode3.vcd in GTKWave/ModelSim - confirm SCLK idles high, first edge is FALLING (high->low), and MOSI bits read 1,0,1,0,0,1,0,1 (0xA5 MSB-first) aligned to the correct edges per Mode 3 timing.
+tb/tb_spi_mode3.v:89: $finish called at 636000 (1ps)
+===== tb_spi_lsb_first =====
+warning: Some modules have no timescale. This may cause
+       : confusing timing results.	Affected modules are:
+       :   -- module spi_clkdiv declared here: rtl/spi_clkdiv.v:6
+       :   -- module spi_ctrl_fsm declared here: rtl/spi_ctrl_fsm.v:27
+       :   -- module spi_master_regbus_top declared here: rtl/spi_master_regbus_top.v:4
+       :   -- module spi_master_top declared here: rtl/spi_master_top.v:7
+       :   -- module spi_regfile declared here: rtl/spi_regfile.v:2
+       :   -- module spi_shift_reg declared here: rtl/spi_shift_reg.v:11
+VCD info: dumpfile tb_spi_lsb_first.vcd opened for output.
+LSB_FIRST PASS: captured MOSI sequence 0x3c matches TX_DATA 0x3c with lsb_first=1
+TB_SPI_LSB_FIRST: run complete.
+tb/tb_spi_lsb_first.v:93: $finish called at 636000 (1ps)
+===== tb_regbus =====
+warning: Some modules have no timescale. This may cause
+       : confusing timing results.	Affected modules are:
+       :   -- module spi_clkdiv declared here: rtl/spi_clkdiv.v:6
+       :   -- module spi_ctrl_fsm declared here: rtl/spi_ctrl_fsm.v:27
+       :   -- module spi_master_regbus_top declared here: rtl/spi_master_regbus_top.v:4
+       :   -- module spi_master_top declared here: rtl/spi_master_top.v:7
+       :   -- module spi_regfile declared here: rtl/spi_regfile.v:2
+       :   -- module spi_shift_reg declared here: rtl/spi_shift_reg.v:11
+VCD info: dumpfile tb_regbus.vcd opened for output.
+TX_EMPTY PASS: idle state reports TX_EMPTY=1
+REGBUS: wrote CTRL = 0x01 (ENABLE=1)
+REGBUS: wrote CLKDIV = 2
+REGBUS: wrote TX_DATA = 0xA5
+TX_EMPTY PASS: active transfer reports TX_EMPTY=0
+REGBUS PASS: STATUS.DONE set after 28 polls
+REGBUS INFO: RX_DATA = 0x0
+REGBUS PASS: STATUS.DONE cleared
+REGBUS PASS: CTRL readback matches 0x01
+ENABLE-GATE PASS: no transfer while ENABLE=0
+ENABLE-GATE PASS: transfer completed after re-enabling
+ENABLE-GATE INFO: transfer active; clearing ENABLE
+ENABLE-GATE PASS: active transfer completed after ENABLE=0
+SS_SEL PASS: only ss_n[2] asserted low
+TB_REGBUS: run complete.
+tb/tb_regbus.v:263: $finish called at 2900000 (1ps)
+===== tb_spi_regression =====
+warning: Some modules have no timescale. This may cause
+       : confusing timing results.	Affected modules are:
+       :   -- module spi_clkdiv declared here: rtl/spi_clkdiv.v:6
+       :   -- module spi_ctrl_fsm declared here: rtl/spi_ctrl_fsm.v:27
+       :   -- module spi_master_regbus_top declared here: rtl/spi_master_regbus_top.v:4
+       :   -- module spi_master_top declared here: rtl/spi_master_top.v:7
+       :   -- module spi_regfile declared here: rtl/spi_regfile.v:2
+       :   -- module spi_shift_reg declared here: rtl/spi_shift_reg.v:11
+VCD info: dumpfile tb_spi_regression.vcd opened for output.
+Mode 0 (CPOL=0 CPHA=0): PASS
+Mode 1 (CPOL=0 CPHA=1): PASS
+Mode 2 (CPOL=1 CPHA=0): PASS
+Mode 3 (CPOL=1 CPHA=1): PASS
+Random (32 transfers): PASS
+----------------------------------------------
+176 transfers, 0 errors
+REGRESSION PASS
+tb/tb_spi_regression.v:283: $finish called at 98820000 (1ps)

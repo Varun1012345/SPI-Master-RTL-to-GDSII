@@ -12,6 +12,8 @@ vlog ../rtl/spi_clkdiv.v
 vlog ../rtl/spi_shift_reg.v
 vlog ../rtl/spi_ctrl_fsm.v
 vlog ../rtl/spi_master_top.v
+vlog ../rtl/spi_regfile.v
+vlog ../rtl/spi_master_regbus_top.v
 
 # --- compile testbenches ---
 vlog ../tb/tb_clkdiv.v
@@ -21,6 +23,8 @@ vlog ../tb/tb_spi_mode1.v
 vlog ../tb/tb_spi_mode2.v
 vlog ../tb/tb_spi_mode3.v
 vlog ../tb/tb_spi_lsb_first.v
+vlog ../tb/tb_regbus.v
+vlog ../tb/tb_spi_regression.v
 
 # --- run clkdiv test ---
 vsim -c tb_clkdiv -do "run -all; quit"
@@ -33,6 +37,10 @@ vsim -c tb_spi_mode1 -do "run -all; quit"
 vsim -c tb_spi_mode2 -do "run -all; quit"
 vsim -c tb_spi_mode3 -do "run -all; quit"
 vsim -c tb_spi_lsb_first -do "run -all; quit"
+vsim -c tb_regbus -do "run -all; quit"
+
+# --- run full regression (all modes, bit orders, dividers, slave model) ---
+vsim -c tb_spi_regression -do "run -all; quit"
 
 # --- run top-level directed test (GUI so you can view waves after) ---
 vsim tb_spi_directed

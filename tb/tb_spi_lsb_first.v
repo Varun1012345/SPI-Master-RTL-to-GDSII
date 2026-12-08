@@ -36,7 +36,8 @@ module tb_spi_lsb_first;
         .miso       (miso),
         .rx_data    (rx_data),
         .busy       (busy),
-        .done       (done)
+        .done       (done),
+.enable(1'b1)
     );
 
     initial clk = 0;

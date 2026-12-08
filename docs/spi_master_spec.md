@@ -1,8 +1,8 @@
 # SPI Master Controller — Design Specification
 
-**Project:** Self-Initiated | RTL Design & Verification
+**Project:** Self-Initiated | RTL Design, Verification & Physical Design
 **Author:** Varun Kumar Chickballapur Venugopal
-**Status:** Draft v1.0
+**Status:** v1.1 (implemented, verified, taken to GDSII on SKY130; see README)
 
 ---
 
@@ -10,8 +10,8 @@
 
 A configurable SPI Master controller with a register-based interface, supporting all
 four standard SPI clock modes (CPOL/CPHA combinations), an 8-bit data path, and a
-programmable clock divider. Designed for FPGA implementation and simulated in
-ModelSim/QuestaSim.
+programmable clock divider. Simulated in Icarus Verilog and ModelSim/QuestaSim, and
+implemented on SKY130 with LibreLane / OpenROAD.
 
 ---
 
@@ -138,18 +138,19 @@ MISO   ---<Q7><Q6><Q5><Q4><Q3><Q2><Q1><Q0>----
 
 ## 8. Deliverables Checklist
 
-- [ ] RTL: clock divider module
-- [ ] RTL: control FSM
-- [ ] RTL: shift register + SCLK/SS_n generation
-- [ ] RTL: register interface
-- [ ] RTL: top-level integration
-- [ ] Directed testbench (Phase 1 tests, T1–T8)
-- [ ] Self-checking testbench + reference model (Phase 2)
-- [ ] Corner case tests (Phase 3)
+- [x] RTL: clock divider module
+- [x] RTL: control FSM
+- [x] RTL: shift register + SCLK/SS_n generation
+- [x] RTL: register interface
+- [x] RTL: top-level integration
+- [x] Directed testbench (Phase 1 tests, T1–T8; T8 covered indirectly)
+- [x] Self-checking testbench + reference model (Phase 2): `tb_spi_regression.v` with a mode-aware SPI slave model
+- [ ] Corner case tests (Phase 3): mode change between transfers and CLKDIV = 0 are covered by the regression; TX_DATA write while BUSY and gap-free back-to-back transfers are not
 - [ ] Waveform screenshots (GTKWave/ModelSim) for README
-- [ ] README with block diagram, register map, and how to run sims
+- [x] README with block diagram, register map, and how to run sims
 - [ ] (Stretch) UVM testbench (Phase 4)
-- [ ] Push to GitHub with clear commit history
+- [x] RTL-to-GDSII on SKY130 (LibreLane): timing met at 9 corners, DRC/LVS/antenna clean
+- [x] Push to GitHub with clear commit history
 
 ---
 
